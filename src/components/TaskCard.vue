@@ -5,18 +5,11 @@ import PriorityBadge from './PriorityBadge.vue'
 
 const props = defineProps({
   task: { type: Object, required: true },
-  // На головній сторінці картка показується без кнопок редагування й видалення.
-  editable: { type: Boolean, default: false },
-  selected: { type: Boolean, default: false },
+  projectTitle: { type: String, default: 'Загальні' },
+  showManagementActions: { type: Boolean, default: true },
 })
 
-const emit = defineEmits([
-  'status-change',
-  'priority-change',
-  'edit',
-  'delete',
-  'task-select',
-])
+const emit = defineEmits(['status-change', 'priority-change', 'edit', 'delete'])
 
 const statusSequence = ['todo', 'progress', 'done']
 const prioritySequence = ['low', 'medium', 'high']
@@ -51,46 +44,36 @@ function changePriority() {
     priority: prioritySequence[(currentIndex + 1) % prioritySequence.length],
   })
 }
-
-function selectTask() {
-  emit('task-select', { id: props.task.id, title: props.task.title })
-}
 </script>
 
 <template>
-  <f7-card class="tf3-task-card" :class="{ 'is-selected': selected }">
+  <f7-card class="tf3-task-card">
     <f7-card-content>
       <div class="tf3-card-heading">
-        <h3 class="tf3-card-title">
-          <button type="button" class="tf3-title-button" @click="selectTask">
-            {{ task.title }}
-          </button>
-        </h3>
+        <h3 class="tf3-card-title">{{ task.title }}</h3>
         <StatusBadge :status="task.status" />
       </div>
+
       <p class="tf3-card-description">{{ task.description || 'Без опису' }}</p>
+
       <div class="tf3-card-meta">
         <div class="tf3-meta-item">
           <span class="tf3-meta-label">Пріоритет:</span>
           <PriorityBadge :priority="task.priority" />
         </div>
         <div class="tf3-meta-date">Термін: {{ formattedDate }}</div>
+        <div class="tf3-meta-date">Проєкт: {{ projectTitle }}</div>
       </div>
+
       <div class="tf3-card-actions tf5-card-actions">
         <button type="button" class="tf3-action tf3-action--primary" @click="changeStatus">
           {{ statusActionText }}
         </button>
-        <button type="button" class="tf3-action" @click="changePriority">
-          Пріоритет
+        <button type="button" class="tf3-action" @click="changePriority">Пріоритет</button>
+        <button v-if="showManagementActions" type="button" class="tf3-action" @click="emit('edit', task.id)">Редагувати</button>
+        <button v-if="showManagementActions" type="button" class="tf3-action tf5-danger" @click="emit('delete', task.id)">
+          Видалити
         </button>
-        <template v-if="editable">
-          <button type="button" class="tf3-action" @click="emit('edit', task.id)">
-            Редагувати
-          </button>
-          <button type="button" class="tf3-action tf5-danger" @click="emit('delete', task.id)">
-            Видалити
-          </button>
-        </template>
       </div>
     </f7-card-content>
   </f7-card>

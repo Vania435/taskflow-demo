@@ -3,16 +3,20 @@ defineProps({
   search: { type: String, default: '' },
   status: { type: String, default: 'all' },
   priority: { type: String, default: 'all' },
+  project: { type: String, default: 'all' },
   sort: { type: String, default: 'newest' },
-  onlyActive: { type: Boolean, default: false },
+  // Додаткове завдання 5: прапорець «Лише без терміну».
+  noDue: { type: Boolean, default: false },
+  projects: { type: Array, required: true },
 })
 
 const emit = defineEmits([
   'update:search',
   'update:status',
   'update:priority',
+  'update:project',
   'update:sort',
-  'update:onlyActive',
+  'update:noDue',
   'reset',
 ])
 </script>
@@ -20,25 +24,16 @@ const emit = defineEmits([
 <template>
   <section class="tf5-panel" aria-label="Пошук і фільтри">
     <h2>Пошук і впорядкування</h2>
+
     <div class="tf5-controls-grid">
       <label class="tf5-search">
         Пошук за назвою та описом
-        <span class="tf5-search-row">
-          <input
-            type="search"
-            :value="search"
-            placeholder="Наприклад: інтерфейс"
-            @input="emit('update:search', $event.target.value)"
-          />
-          <!-- Додаткове завдання 4: кнопка видна лише за непорожнього пошуку -->
-          <button
-            v-if="search"
-            type="button"
-            class="tf5-btn tf5-clear"
-            aria-label="Очистити пошук"
-            @click="emit('update:search', '')"
-          >Очистити</button>
-        </span>
+        <input
+          type="search"
+          :value="search"
+          placeholder="Наприклад: інтерфейс"
+          @input="emit('update:search', $event.target.value)"
+        />
       </label>
 
       <label>
@@ -62,25 +57,32 @@ const emit = defineEmits([
       </label>
 
       <label>
-        Сортування
-        <select :value="sort" @change="emit('update:sort', $event.target.value)">
-          <option value="newest">Спочатку нові</option>
-          <option value="title">За назвою (А–Я)</option>
-          <option value="priority">За пріоритетом (високий перший)</option>
-          <option value="dueDate">За терміном (найближчий перший)</option>
-          <option value="dueDateDesc">За терміном (найдальший перший)</option>
-          <option value="status">За статусом (у роботі → заплановано → виконано)</option>
+        Проєкт
+        <select :value="project" @change="emit('update:project', $event.target.value)">
+          <option value="all">Усі проєкти</option>
+          <option v-for="item in projects" :key="item.id" :value="item.id">
+            {{ item.title }}
+          </option>
         </select>
       </label>
 
-      <!-- Додаткове завдання 1: швидкий фільтр -->
-      <label class="tf5-check">
+      <label>
+        Сортування
+        <select :value="sort" @change="emit('update:sort', $event.target.value)">
+          <option value="newest">Спочатку нові</option>
+          <option value="title">За назвою (А-Я)</option>
+          <option value="priority">За пріоритетом (високий перший)</option>
+          <option value="dueDate">За терміном (найближчий перший)</option>
+        </select>
+      </label>
+
+      <label class="tf6-check">
         <input
           type="checkbox"
-          :checked="onlyActive"
-          @change="emit('update:onlyActive', $event.target.checked)"
+          :checked="noDue"
+          @change="emit('update:noDue', $event.target.checked)"
         />
-        Тільки невиконані
+        Лише без терміну
       </label>
     </div>
 
