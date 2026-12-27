@@ -64,8 +64,8 @@ const errors = computed(() => {
   if (!title) result.title = 'Вкажіть назву завдання.'
   else if (title.length < 3) result.title = 'Назва має містити щонайменше 3 символи.'
   else if (title.length > TITLE_MAX) result.title = 'Максимальна довжина — 80 символів.'
-  // Додаткове завдання 7: унікальність назви для нових завдань
-  else if (!isEditing.value && isTitleTaken(title)) {
+  // Унікальність назви (ПЗ 2/7, додаткове завдання 7)
+  else if (isTitleTaken(title, props.task?.id ?? null)) {
     result.title = 'Завдання з такою назвою вже існує.'
   }
 
@@ -102,6 +102,7 @@ function submitForm() {
   showErrors.value = true
   if (Object.keys(errors.value).length > 0) return
   emit('save', {
+    id: props.task?.id ?? null,
     title: form.title.trim(),
     description: form.description.trim(),
     status: form.status,
