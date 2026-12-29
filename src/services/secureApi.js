@@ -16,8 +16,9 @@ const messages = {
   'Not found': 'Запис не знайдено.',
 };
 
-export async function api(path, method = 'GET', data) {
-  const token = session.get();
+// token передає синхронізація: запит виконується від імені того власника,
+// з чиєю чергою вона почала працювати.
+export async function api(path, method = 'GET', data, token = session.get()) {
   let response;
   try {
     response = await fetch(`/api${path}`, {
@@ -39,7 +40,8 @@ export async function api(path, method = 'GET', data) {
   if (!response.ok || result === null) {
     const error = new Error(messages[result?.error] ?? result?.error ?? 'Сервер недоступний');
     error.status = response.status;
-    if (response.status === 401 && !path.startsWith('/auth/login')) {
+    if (response.status === 401 && !path.startsWith('/auth/login')
+        && token === session.get()) {
       session.clear();
       window.dispatchEvent(new Event('taskflow:unauthorized'));
     }
