@@ -20,7 +20,6 @@ const syncing = ref(false);
 const loaded = ref(false);
 const error = ref('');
 
-const queued = computed(() => pending.value.filter(e => !e.issue));
 const issues = computed(() => pending.value.filter(e => e.issue));
 
 // Намір показуємо поверх підтвердженого знімка; конфлікт - зі станом сервера.
@@ -107,7 +106,7 @@ onUnmounted(() => {
   <f7-block strong inset>
     <div class="bar">
       <span :class="online ? 'on' : 'off'">{{ online ? 'Онлайн' : 'Офлайн' }}</span>
-      <span class="queue">У черзі: {{ queued.length }}</span>
+      <span class="queue">У черзі: {{ pending.length }}</span>
       <button class="button button-fill sync" type="button" :disabled="syncing" @click="sync">
         {{ syncing ? 'Синхронізація...' : 'Синхронізувати' }}
       </button>
